@@ -1,3 +1,5 @@
+export const isBinaryAsset = type => type === 'image/png' || type === 'image/x-icon'
+
 // 只查找公开清单中的路径，不把请求路径拼接为磁盘文件名。
 export function createHandler(files, policy, cacheControl = 'no-cache') {
   return request => {
@@ -19,7 +21,7 @@ export function createHandler(files, policy, cacheControl = 'no-cache') {
     const cache = hashed && cacheControl !== 'no-store' ? 'public, max-age=31536000, immutable' : cacheControl
     const headers = { ...policy, 'Content-Type': type, 'Cache-Control': cache }
     let body = request.method === 'HEAD' ? null : data
-    if (type === 'image/png' && typeof body === 'string') {
+    if (isBinaryAsset(type) && typeof body === 'string') {
       body = Uint8Array.from(atob(body), c => c.charCodeAt(0))
     }
     return new Response(body, { status: found ? 200 : 404, headers })

@@ -1,9 +1,10 @@
+import { isBinaryAsset } from './handler.js'
 import { rm } from 'node:fs/promises'
 import { assets, securityHeaders } from './assets.js'
 
 const files = []
 for (const [path, [type, file]] of await assets()) {
-  const data = type === 'image/png'
+  const data = isBinaryAsset(type)
     ? Buffer.from(await file.arrayBuffer()).toString('base64')
     : await file.text()
   files.push([path, [type, data]])

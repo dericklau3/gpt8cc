@@ -1,6 +1,12 @@
 import { header, knowledgePages, catalog, buyingGuide, informationPages, infoLinks } from './content.js'
 import { products, guides } from './products.js'
 
+const icons = `<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">`
+
 const origin = 'https://gpt8.cc'
 const escape = Bun.escapeHTML
 const link = guide => `<a href="../${guide.slug}/">${guide.name} 套餐</a>`
@@ -105,6 +111,9 @@ function landing(guide, blog, home, posts) {
 export async function generatePages(files) {
   const urls = []
   function put(path, content, type) {
+    if (type === 'text/html') {
+      content = content.replace(/<link rel="icon"[^>]*>/g, '').replace('</head>', icons + '\n</head>')
+    }
     files.set(path, [type + '; charset=utf-8', new File([content], path)])
   }
   function page(path, html, description, type, date, updated) {

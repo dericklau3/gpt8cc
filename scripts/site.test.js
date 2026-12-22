@@ -173,3 +173,35 @@ test('首页对话保留主题跳转，滚动区只显示时间和对话', async
   expect(section).toContain('href="contact/"')
   expect(html).not.toContain('"@type":"Review"')
 })
+
+test('全站图标声明与实际 PNG、ICO 尺寸一致', async () => {
+  const icons = new Map([['/apple-touch-icon.png',180]])
+  for (const n of [48,96,192]) icons.set(`/favicon-${n}x${n}.png`,n)
+  for (const [path, size] of icons) {
+    const response = serve(path)
+    expect(response.headers.get('Content-Type')).toBe('image/png')
+    const png = Buffer.from(await response.arrayBuffer())
+    expect(png.readUInt32BE(16)).toBe(size)
+    expect(png.readUInt32BE(20)).toBe(size)
+  }
+  const response = serve('/favicon.ico')
+  expect(response.headers.get('Content-Type')).toBe('image/x-icon')
+  const ico = Buffer.from(await response.arrayBuffer())
+  expect(ico.readUInt16LE(2)).toBe(1)
+  expect(ico.readUInt16LE(4)).toBe(3)
+  for (const [i,n] of [16,32,48].entries()) {
+    const offset = ico.readUInt32LE(6 + 16*i + 12)
+    expect(ico.readUInt32BE(offset+16)).toBe(n)
+    expect(ico.readUInt32BE(offset+20)).toBe(n)
+  }
+  for (const [path,[type,file]] of await assets()) {
+    if (!type.startsWith('text/html')) continue
+    const head = (await file.text()).split('</head>')[0]
+    expect(head.match(/<link rel="icon"/g)).toHaveLength(4)
+    expect(head).toContain('href="/favicon.ico"')
+    for (const [url,n] of icons) {
+      expect(head).toContain(`sizes="${n}x${n}" href="${url}"`)
+    }
+    expect(head).toContain('rel="apple-touch-icon"')
+  }
+})
