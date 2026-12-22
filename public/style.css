@@ -187,10 +187,6 @@ dialog:has(.about-content) h2{font-size:30px;line-height:1.3;letter-spacing:-.5p
 
 /* Original illustrated tutorial */
 .tutorial-entry{display:inline-flex;color:var(--p);font-size:14px;font-weight:650;gap:8px;margin:0 0 12px;align-items:center}
-.tutorial-note{margin-top:20px;padding:18px 20px;background:#faf7ff;border:1px solid #e6ddff;border-radius:14px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center}
-.tutorial-note strong{grid-column:1;color:var(--ink);font-size:16px}
-.tutorial-note p{margin:0;grid-column:1;color:var(--muted);font-size:14px;line-height:1.7}
-.tutorial-note button{grid-column:2;grid-row:1/span 2}
 /* Put the diagram beneath the matching self-redemption button. */
 .hero .actions{display:grid;grid-template-columns:repeat(2,152px);column-gap:15px;row-gap:9px;width:max-content;margin:30px 0 14px;align-items:center}
 .hero .actions>.btn{width:100%;min-width:0}
@@ -222,8 +218,6 @@ dialog:has(.tutorial-modal) h2{font-size:clamp(19px,4vw,28px)}
  .tutorial-num{width:28px;height:28px;top:14px;font-size:15px}
  .tutorial-card h3{margin:15px 12px 6px 23px;font-size:16px}
  .tutorial-card p{margin:0 12px 12px 23px;font-size:15px}
- .tutorial-note{grid-template-columns:1fr}
- .tutorial-note button{grid-column:1;grid-row:auto;margin-top:8px}
 }
 
 .logo.chatgpt-favicon{--bg:#f6f6f8}
