@@ -2,7 +2,7 @@ import { rm } from 'node:fs/promises'
 import { assets, securityHeaders } from './assets.js'
 
 const files = []
-for (const [path, [type, file]] of assets()) {
+for (const [path, [type, file]] of await assets()) {
   const data = type === 'image/png'
     ? Buffer.from(await file.arrayBuffer()).toString('base64')
     : await file.text()

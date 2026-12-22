@@ -1,3 +1,5 @@
+import { optimize } from './optimize.js'
+import { generatePages } from './seo.js'
 import { extname } from 'node:path'
 import { lstatSync } from 'node:fs'
 
@@ -10,7 +12,7 @@ const types = {
 }
 
 // 开发和打包共用公开文件清单，工作区、配置和隐藏文件不进入站点。
-export function assets() {
+export async function assets() {
   const files = new Map()
   const paths = new Bun.Glob('**/*').scanSync({ cwd: 'public', onlyFiles: true })
   for (const path of [...paths].sort()) {
@@ -20,7 +22,7 @@ export function assets() {
     if (!type || !lstatSync(name).isFile()) throw new Error('请检查公开文件 ' + name)
     files.set('/' + path, [type, Bun.file(name)])
   }
-  return files
+  return optimize(await generatePages(files))
 }
 
 export async function securityHeaders() {

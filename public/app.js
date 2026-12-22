@@ -1,74 +1,21 @@
 const $=s=>document.querySelector(s)
-const rate=6.7083
-const converted=usd=>Math.ceil(usd*rate)
-const products=[
- {name:'ChatGPT',logo:'chatgpt-favicon',default:0,tiers:[
-  ['Plus','日常问答、写作与多模态创作',converted(20),['进阶推理与文件分析','图像生成与编辑','Codex 编程辅助']],
-  ['Pro','高强度研究、推理与软件开发',converted(100),['专业推理模式','更高深度研究额度','更高 Codex 使用额度']]
- ]},
- {name:'Claude',logo:'claude-color',default:0,tiers:[
-  ['Pro','长文分析、内容写作与编程',converted(22),['长文档阅读与总结','Claude Code 编程','项目知识空间']],
-  ['Max','面向频繁使用和复杂开发任务',converted(110),['较高使用额度（Pro 5倍）','Claude Code 高强度使用','新功能优先访问']],
-  ['Ultra','适合重度研究与专业开发',converted(220),['每周额度为 Pro 10倍','已验证账户无五小时限制','新模型与功能优先体验']]
- ]},
- {name:'Gemini',logo:'gemini-color',default:0,tiers:[
-  ['Google AI Pro','深度研究与 Google 办公创作',converted(20),['Gemini 深度研究','Gmail 与 Docs AI 助手','5 TB 云存储']],
-  ['Google AI Ultra','更高额度的多模态创作与研究',converted(65),['更高 Gemini 使用额度','Google Flow 视频创作','高级 Google AI 工具']]
- ]},
- {name:'Grok',logo:'grok',default:0,tiers:[
-  ['Premium','实时资讯、社交热点及智能问答',converted(30),['实时网页与 X 信息检索','支持 Grok Bot 与 Grok Build','基础付费档 4倍额度']],
-  ['Super','适合高频问答与编程代理任务',converted(100),['基础付费档 15倍额度','Grok Build 编程代理','支持 Grok Bot']],
-  ['Ultra','高强度 AI 研究与自动化开发',converted(200),['基础付费档 50倍额度','高额度 Grok Build','支持 Grok Bot']]
- ]}
-]
 const redeemUrl=new URL('https://redeemgpt.com/')
 redeemUrl.searchParams.set('utm_source',location.hostname)
 redeemUrl.searchParams.set('utm_medium','hero')
 document.querySelectorAll('[data-redeem-link]').forEach(a=>a.href=redeemUrl.href)
 
-function renderProduct(product,index){
- const card=$('#product-card').content.firstElementChild.cloneNode(true)
- if(index===0){
-  const badge=document.createElement('span')
-  badge.className='hot'
-  badge.textContent='热门'
-  card.prepend(badge)
- }
- card.querySelector('h3').textContent=product.name
- const logo=card.querySelector('.logo')
- logo.classList.add(product.logo)
- if(product.logo==='chatgpt-favicon')logo.classList.add('chatgpt-logo')
- if(product.logo==='grok')logo.classList.add('dark')
- logo.querySelector('img').src='assets/'+product.logo+'.svg'
- const tabs=card.querySelector('.tiers')
- tabs.setAttribute('aria-label',product.name+' 会员档位')
- function selectTier(selected){
-  const [plan,description,price,features]=product.tiers[selected]
-  card.querySelector('.plan-name small').textContent=plan
-  card.querySelector('p').textContent=description
-  card.querySelector('.price strong').textContent=price
-  card.querySelector('ul').replaceChildren(...features.map(text=>{
-   const item=$('#feature').content.firstElementChild.cloneNode(true)
-   item.append(text)
-   return item
-  }))
-  Array.from(tabs.children).forEach((button,j)=>{
-   button.classList.toggle('active',selected===j)
-   button.setAttribute('aria-pressed',String(selected===j))
+for(const card of document.querySelectorAll('#products article')){
+ const tabs=card.querySelectorAll('.tier-option')
+ const panels=card.querySelectorAll('.tier-panel')
+ function select(index){
+  tabs.forEach((tab,i)=>{
+   tab.classList.toggle('active',i===index)
+   tab.setAttribute('aria-pressed',String(i===index))
+   panels[i].hidden=i!==index
   })
  }
- product.tiers.forEach(([plan],j)=>{
-  const button=document.createElement('button')
-  button.className='tier-option'
-  button.textContent=plan.replace(/^Google AI /,'')
-  button.setAttribute('aria-label',plan)
-  button.addEventListener('click',()=>selectTier(j))
-  tabs.append(button)
- })
- selectTier(product.default)
- return card
+ tabs.forEach((tab,i)=>tab.addEventListener('click',()=>select(i)))
 }
-$('#products').replaceChildren(...products.map(renderProduct))
 
 const modal=$('dialog')
 function show(title,templateId){
@@ -116,3 +63,72 @@ function highlight(){
  links.forEach(a=>a.classList.toggle('on',a===current))
 }
 addEventListener('scroll',highlight);highlight()
+
+function openTutorial(){
+ if(location.hash==='#tutorial')actions.tutorial()
+}
+addEventListener('hashchange',openTutorial)
+openTutorial()
+
+// 只移动已有的对话节点，避免生成重复的正文、链接或锚点。
+function setupConversations(){
+ const stream=$('#chat-stream')
+ const motion=matchMedia('(prefers-reduced-motion: reduce)')
+ let resumeTimer,paused=false
+ let visible=false,hover=false,frame=0,previous=0,distance=0
+
+ function animate(now){
+  if(previous)distance+=Math.min(now-previous,100)*0.024
+  previous=now
+  if(distance>=1){
+   const step=Math.floor(distance)
+   distance-=step
+   const first=stream.firstElementChild
+   const height=first.offsetHeight
+   const next=stream.scrollTop+step
+   if(next>=height){
+    stream.append(first)
+    stream.scrollTop=next-height
+   }else stream.scrollTop=next
+  }
+  frame=requestAnimationFrame(animate)
+ }
+
+ function refresh(){
+  cancelAnimationFrame(frame)
+  previous=0
+  if(!motion.matches && !paused && visible && !hover && !document.hidden && !stream.matches(':focus-visible') && !stream.querySelector(':focus')){
+   frame=requestAnimationFrame(animate)
+  }
+ }
+ function pauseForReading(){
+  clearTimeout(resumeTimer)
+  paused=true
+  refresh()
+  resumeTimer=setTimeout(()=>{paused=false;refresh()},6000)
+ }
+ stream.addEventListener('pointerenter',e=>{
+  if(e.pointerType==='mouse'){hover=true;refresh()}
+ })
+ stream.addEventListener('pointerleave',()=>{hover=false;refresh()})
+ stream.addEventListener('pointerdown',pauseForReading)
+ stream.addEventListener('touchmove',pauseForReading,{passive:true})
+ stream.addEventListener('wheel',pauseForReading,{passive:true})
+ stream.addEventListener('focusin',refresh)
+ stream.addEventListener('focusout',()=>queueMicrotask(refresh))
+ document.addEventListener('visibilitychange',refresh)
+ motion.addEventListener('change',refresh)
+ for(const link of document.querySelectorAll('.case-topics a')){
+  link.addEventListener('click',event=>{
+   event.preventDefault()
+   pauseForReading()
+   stream.scrollTo({top:$(link.hash).offsetTop,behavior:motion.matches?'instant':'smooth'})
+  })
+ }
+ new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting
+  refresh()
+ }).observe(stream)
+ if(location.hash.startsWith('#case-'))pauseForReading()
+}
+setupConversations()

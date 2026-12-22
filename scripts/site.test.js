@@ -6,15 +6,15 @@ const serve = (path, method = 'GET') =>
   worker.fetch(new Request(new URL(path, 'https://example.org'), { method }))
 
 test('构建产物逐文件匹配源码，所有页面的静态引用可访问', async () => {
-  const files = assets()
+  const files = await assets()
   for (const [path, [, file]] of files) {
-    const response = serve(path)
+    const response = serve(path.replace(/index\.html$/, ''))
     expect(response.status).toBe(200)
     expect(await response.bytes()).toEqual(await file.bytes())
     if (!path.endsWith('.html')) continue
     const html = await file.text()
     for (const [, link] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-      const url = new URL(link, 'https://example.org' + path)
+      const url = new URL(link, 'https://example.org' + path.replace(/index\.html$/, ''))
       if (url.origin === 'https://example.org') expect(serve(url.pathname).status).toBe(200)
     }
     expect(response.headers.get('X-Frame-Options')).toBe('DENY')
@@ -26,7 +26,7 @@ test('首页、博客和静态资源路由', async () => {
   expect(serve('/').status).toBe(200)
   expect(serve('/blog').headers.get('Location')).toBe('/blog/')
   expect(serve('/blog/').status).toBe(200)
-  expect(serve('/blog/chatgpt-plus-memory-yinsi-guanli').status).toBe(200)
+  expect(serve('/blog/chatgpt-plus-memory-yinsi-guanli').headers.get('Location')).toBe('/blog/chatgpt-plus-memory-yinsi-guanli.html')
   expect(serve('/app.js?v=23').status).toBe(200)
   expect(await serve('/', 'HEAD').text()).toBe('')
 })
@@ -36,4 +36,140 @@ test('不公开仓库、脚本、配置或备份，拒绝写请求', () => {
     expect(serve(path).status).toBe(404)
   }
   expect(serve('/', 'POST').status).toBe(405)
+})
+
+test('站点地图与所有页面的规范地址、摘要、结构化数据一致', async () => {
+  const origin = 'https://gpt8.cc'
+  const xml = serve('/sitemap.xml')
+  expect(xml.headers.get('Content-Type')).toContain('application/xml')
+  const urls = [...(await xml.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1])
+  expect(await serve('/robots.txt').text()).toContain('Sitemap: ' + origin + '/sitemap.xml')
+  const titles = new Set()
+  const summaries = new Set()
+  const paths = [...(await assets()).keys()].filter(p => p.endsWith('.html') && p !== '/404.html')
+  expect(urls.sort()).toEqual(paths.map(p => origin + p.replace(/index\.html$/, '')).sort())
+  for (const url of urls) {
+    const path = new URL(url).pathname
+    const html = await serve(path).text()
+    expect(html.match(/<link rel="canonical"[^>]*>/g)).toEqual([`<link rel="canonical" href="${url}">`])
+    expect(html).toContain(`<meta property="og:url" content="${url}">`)
+    const title = html.match(/<title>(.+?)<\/title>/)[1]
+    const summary = html.match(/<meta name="description" content="([^"]+)">/)[1]
+    titles.add(title)
+    summaries.add(summary)
+    const [page, crumbs] = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])['@graph']
+    expect(page.url).toBe(url)
+    expect(page.name).toBe(title)
+    expect(Bun.escapeHTML(page.description)).toBe(summary)
+    if (path !== '/') expect(crumbs.itemListElement.at(-1).item).toBe(url)
+    if (path.endsWith('.html')) {
+      expect(page['@type']).toBe('BlogPosting')
+      expect(page.datePublished).toMatch(/^\d{4}-\d\d-\d\d$/)
+    }
+  }
+  expect(titles.size).toBe(paths.length)
+  expect(summaries.size).toBe(paths.length)
+})
+
+test('首页直接输出所有档位，产品页面可从首页到达', async () => {
+  const { products, guides } = await import('./products.js')
+  const home = await serve('/').text()
+  expect(home.match(/class="tier-panel"/g)).toHaveLength(products.flatMap(p => p.tiers).length)
+  for (const {slug, brand, tier} of guides) {
+    expect(home).toContain(`href="${slug}/"`)
+    expect(serve('/' + slug + '?a=1').headers.get('Location')).toBe('/' + slug + '/?a=1')
+    const html = await serve('/' + slug + '/').text()
+    expect(html).toContain('前往第三方店铺')
+    for (const [plan,,price] of products.find(p => p.name === brand).tiers) {
+      if (tier && tier !== plan) continue
+      expect(html).toContain(`<h3>${brand} ${plan}</h3><strong>¥${price} / 月</strong>`)
+      expect(home).toContain(`<strong>${price}</strong>`)
+    }
+  }
+})
+
+test('别名永久跳转并保留参数，未知页面显示 404 且不进入索引', async () => {
+  for (const [from,to] of [['/index.html','/'],['/blog/claude/index.html','/blog/claude/'],['/blog/claude','/blog/claude/']]) {
+    const response = serve(from+'?from=test')
+    expect(response.status).toBe(308)
+    expect(response.headers.get('Location')).toBe(to+'?from=test')
+  }
+  const missing = serve('/blog/missing/page')
+  expect(missing.status).toBe(404)
+  expect(await missing.text()).toContain('content="noindex"')
+  expect(await serve('/missing','HEAD').text()).toBe('')
+  expect(await serve('/sitemap.xml').text()).not.toContain('/404.html')
+})
+
+test('分类、文章、发布日期、站内导航和参考资料完整', async () => {
+  const { articles,topics } = await import('./articles.js')
+  const blog = await serve('/blog/').text()
+  const sitemap = await serve('/sitemap.xml').text()
+  for (const slug of Object.keys(topics)) {
+    expect(blog).toContain(`href="${slug}/"`)
+    const html = await serve('/blog/'+slug+'/').text()
+    expect(html.match(/class="card"/g).length).toBeGreaterThanOrEqual(2)
+  }
+  for (const post of articles) {
+    const path = '/blog/'+post.id+'.html'
+    const html = await serve(path).text()
+    expect(html).toContain('官方参考资料')
+    expect(html).toContain('"author":{"@type":"Organization"')
+    expect(html).toContain('延伸阅读')
+    expect(sitemap).toContain(path+'</loc><lastmod>'+(post.updated || post.date)+'</lastmod>')
+  }
+  const pending = ['/']
+  const seen = new Set()
+  while (pending.length) {
+    const path = pending.pop()
+    if (seen.has(path)) continue
+    seen.add(path)
+    const html = await serve(path).text()
+    for (const [,href] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
+      const url = new URL(href,'https://gpt8.cc'+path)
+      if (url.origin === 'https://gpt8.cc') pending.push(url.pathname)
+    }
+  }
+  expect([...seen].sort()).toEqual([...sitemap.matchAll(/<loc>https:\/\/gpt8\.cc([^<]+)<\/loc>/g)].map(m=>m[1]).sort())
+})
+
+test('站内样式脚本带内容指纹，只有带指纹的资源长期缓存', async () => {
+  for (const path of ['/','/blog/']) {
+    const html = await serve(path).text()
+    const urls = [...html.matchAll(/(?:href|src)="([^"]+\.(?:js|css))"/g)]
+    expect(urls).toHaveLength(2)
+    for (const [,src] of urls) {
+      const url = new URL(src,'https://gpt8.cc'+path)
+      const response = serve(url.pathname)
+      const hash = Bun.hash(await response.text()).toString(16).padStart(16,'0')
+      expect(src).toContain('-'+hash+'.')
+      expect(response.headers.get('Cache-Control')).toContain('immutable')
+    }
+  }
+  for (const path of ['/','/app.js','/sitemap.xml','/blog/']) {
+    expect(serve(path).headers.get('Cache-Control')).toBe('no-cache')
+  }
+})
+
+test('首页对话保留主题跳转，滚动区只显示时间和对话', async () => {
+  const html = await serve('/').text()
+  const section = html.split('<section id="scenarios"')[1].split('<section id="faq"')[0]
+  expect(section).toContain('<strong>会员充值反馈</strong>')
+  expect(section).not.toContain('chat-toggle')
+  expect(section.match(/class="chat-logo" src="assets\/brand\.svg/g)).toHaveLength(4)
+  expect(section.match(/<small>gpt8\.cc 客服<\/small>/g)).toHaveLength(4)
+  for (const name of ['林先生','周女士','陈先生','许女士']) {
+    expect(section).toContain('>'+name[0]+'</b><div><small>'+name+'</small>')
+  }
+  expect(section.match(/class="chat-line reply"/g)).toHaveLength(4)
+  for (const key of ['plans','pay','code','order']) {
+    expect(section).toContain(`href="#case-${key}"`)
+    expect(section.split(`id="case-${key}"`)).toHaveLength(2)
+  }
+  const stream = section.split('<div id="chat-stream"')[1].split('<div class="chat-bottom">')[0]
+  expect(stream.match(/<time>\d\d:\d\d<\/time>/g)).toHaveLength(4)
+  expect(stream).not.toContain('<a ')
+  expect(stream).not.toContain('<h3>')
+  expect(section).toContain('href="contact/"')
+  expect(html).not.toContain('"@type":"Review"')
 })

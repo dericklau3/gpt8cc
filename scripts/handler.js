@@ -4,20 +4,24 @@ export function createHandler(files, policy, cacheControl = 'no-cache') {
     if (!['GET', 'HEAD'].includes(request.method)) {
       return new Response(null, { status: 405, headers: { ...policy, Allow: 'GET, HEAD' } })
     }
-    const { pathname } = new URL(request.url)
-    if (pathname === '/blog') {
-      return new Response(null, { status: 308, headers: { ...policy, Location: '/blog/' } })
-    }
-    const path = pathname.endsWith('/') ? pathname + 'index.html' : pathname
-    const file = files.get(path) ?? files.get(path + '.html')
-    if (!file) return new Response(null, { status: 404, headers: policy })
+    const { pathname, search } = new URL(request.url)
+    const redirect = target => new Response(null, {
+      status: 308, headers: { ...policy, Location: target + search },
+    })
+    if (pathname.endsWith('/index.html') && files.has(pathname)) return redirect(pathname.slice(0,-10))
+    if (!pathname.endsWith('/') && files.has(pathname + '/index.html')) return redirect(pathname + '/')
+    if (!files.has(pathname) && files.has(pathname + '.html') && pathname !== '/404') return redirect(pathname + '.html')
 
-    const [type, data] = file
-    const headers = { ...policy, 'Content-Type': type, 'Cache-Control': cacheControl }
+    const path = pathname.endsWith('/') ? pathname + 'index.html' : pathname
+    const found = files.has(path)
+    const [type, data] = files.get(path) ?? files.get('/404.html')
+    const hashed = found && /-[a-f0-9]{16}\.(css|js)$/i.test(path)
+    const cache = hashed && cacheControl !== 'no-store' ? 'public, max-age=31536000, immutable' : cacheControl
+    const headers = { ...policy, 'Content-Type': type, 'Cache-Control': cache }
     let body = request.method === 'HEAD' ? null : data
     if (type === 'image/png' && typeof body === 'string') {
       body = Uint8Array.from(atob(body), c => c.charCodeAt(0))
     }
-    return new Response(body, { headers })
+    return new Response(body, { status: found ? 200 : 404, headers })
   }
 }

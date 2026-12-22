@@ -5,6 +5,7 @@
   "packageManager": "bun@1.3.11",
   "scripts": {
     "dev": "bun --watch scripts/dev.js",
+    "pages": "bun scripts/pages.js",
     "build": "bun scripts/build.js",
     "test": "bun run build && bun test scripts/site.test.js"
   }
