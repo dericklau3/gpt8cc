@@ -170,20 +170,18 @@ dialog:has(.about-content) #panel{padding:32px 38px;gap:14px}
 dialog:has(.about-content) #panel>.row{position:sticky;top:0;z-index:1;background:white;padding:8px 0}
 dialog:has(.about-content) h2{font-size:30px;line-height:1.3;letter-spacing:-.5px}
 .about-content{color:#45475b;font-size:15px;line-height:1.9}
-.about-content .about-date{font-size:13px;color:#9293a6;margin-bottom:24px}
 .about-content p{font-size:15px;line-height:1.9;color:#45475b;margin:12px 0}
 .about-content section{margin-top:30px;padding-top:20px;border-top:1px solid #eeeaf7}
 .about-content h3{font-size:20px;font-weight:700;line-height:1.4;color:var(--ink);margin:0 0 12px}
 .about-content strong{color:var(--ink)}
-.about-content ul,.about-content ol{padding-left:22px;margin:12px 0}
-.about-content li{margin:9px 0;line-height:1.85}
-.about-content .about-tools{list-style:none;padding-left:0;display:grid;gap:8px}
-.about-tools li{display:grid;grid-template-columns:100px 1fr;gap:14px;align-items:start;margin:0;padding:10px 12px;background:#faf9fd;border-radius:10px}
+.about-content ul{list-style:disc;border:0;padding:0 0 0 22px;margin:12px 0}
+.about-content li{display:list-item;margin:9px 0;font:inherit;color:inherit;line-height:1.85}
+.about-content li::marker{color:var(--p)}
 .about-content .about-link{display:inline;color:var(--p);font-weight:600;font-size:inherit;text-align:left}
 .about-content .about-link:hover{text-decoration:underline}
-.about-content .about-safety{background:#f5f2ff;border:1px solid #e4ddff;border-radius:12px;padding:16px 18px;margin:14px 0 18px}
+.about-content .about-safety{display:flex;align-items:baseline;gap:10px;background:#f5f2ff;border:1px solid #e4ddff;border-radius:12px;padding:16px 18px;margin:14px 0 18px}
 .about-safety p{margin:6px 0 0}
-@media(max-width:600px){dialog:has(.about-content) #panel{padding:20px 22px}.about-tools li{grid-template-columns:1fr;gap:2px}.about-content section{margin-top:22px}.about-content h3{font-size:18px}dialog:has(.about-content) h2{font-size:25px}}
+@media(max-width:600px){dialog:has(.about-content) #panel{padding:20px 22px}.about-content section{margin-top:22px}.about-content h3{font-size:18px}dialog:has(.about-content) h2{font-size:25px}}
 
 .logo.chatgpt-logo{color-scheme:light}
 

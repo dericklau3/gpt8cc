@@ -1,5 +1,5 @@
 // 只查找公开清单中的路径，不把请求路径拼接为磁盘文件名。
-export function createHandler(files, policy) {
+export function createHandler(files, policy, cacheControl = 'no-cache') {
   return request => {
     if (!['GET', 'HEAD'].includes(request.method)) {
       return new Response(null, { status: 405, headers: { ...policy, Allow: 'GET, HEAD' } })
@@ -13,7 +13,7 @@ export function createHandler(files, policy) {
     if (!file) return new Response(null, { status: 404, headers: policy })
 
     const [type, data] = file
-    const headers = { ...policy, 'Content-Type': type, 'Cache-Control': 'no-cache' }
+    const headers = { ...policy, 'Content-Type': type, 'Cache-Control': cacheControl }
     let body = request.method === 'HEAD' ? null : data
     if (type === 'image/png' && typeof body === 'string') {
       body = Uint8Array.from(atob(body), c => c.charCodeAt(0))

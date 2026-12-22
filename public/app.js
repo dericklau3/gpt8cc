@@ -91,7 +91,7 @@ const actions=Object.freeze({
  },
  shrink:()=>picture.close(),
  tutorial:()=>show('ChatGPT Plus 兑换图解','redeem-tutorial-content'),
- about:()=>show('关于 GPT8.cc','about-content'),
+ about:()=>show('关于 gpt8.cc','about-content'),
  terms:()=>show('服务条款','terms-content'),
  privacy:()=>show('隐私政策','privacy-content'),
 
