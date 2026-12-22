@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260">
+<defs><linearGradient id="a"><stop stop-color="#fcfaff"/><stop offset="1" stop-color="#eae4ff"/></linearGradient></defs>
+<rect width="720" height="260" fill="url(#a)"/>
+<g font-family="Arial,PingFang SC,sans-serif" font-weight="bold" fill="#18182e">
+<text x="65" y="60" font-size="34">AI 会员，<tspan fill="#7244fc">轻松开通</tspan></text>
+<text x="65" y="98" font-size="17" font-weight="400" fill="#68687e">ChatGPT、Claude、Gemini、Grok 等热门 AI 会员</text>
+<rect x="65" y="130" width="170" height="56" rx="12" fill="#7045f5"/>
+<rect x="255" y="130" width="170" height="56" rx="12" fill="white" stroke="#ddd9ec"/>
+<rect x="247" y="122" width="186" height="72" rx="15" fill="none" stroke="#e44842" stroke-width="3"/>
+<text x="150" y="165" text-anchor="middle" fill="white" font-size="19">选购会员 →</text>
+<text x="340" y="165" text-anchor="middle" font-size="19">自助兑换</text>
+<text x="340" y="222" text-anchor="middle" fill="#7045f5" font-size="16">兑换图解</text>
+<path d="M525 158H450l16-11m-16 11 16 11" fill="none" stroke="#e44842" stroke-width="4" stroke-linecap="round"/>
+<text x="540" y="165" fill="#cf3632" font-size="20">点击这里</text>
+</g></svg>

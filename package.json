@@ -1,0 +1,11 @@
+{
+  "name": "gpt8-cc",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.3.11",
+  "scripts": {
+    "dev": "bun --watch scripts/dev.js",
+    "build": "bun scripts/build.js",
+    "test": "bun run build && bun test scripts/site.test.js"
+  }
+}

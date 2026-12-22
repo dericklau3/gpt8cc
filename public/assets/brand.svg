@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
+<title>GPT8.cc</title>
+<defs><linearGradient id="violet" x2=".8" y2="1"><stop stop-color="#ac8aff"/><stop offset=".55" stop-color="#754bff"/><stop offset="1" stop-color="#4930e7"/></linearGradient></defs>
+<rect x="1" y="1" width="42" height="42" rx="13" fill="url(#violet)"/>
+<path d="M22 22C16 13 13 13 10 15C5 18 5 26 10 29C13 31 16 31 22 22S31 13 34 15C39 18 39 26 34 29C31 31 28 31 22 22Z" fill="none" stroke="white" stroke-width="4"/>
+</svg>

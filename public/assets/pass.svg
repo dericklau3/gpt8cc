@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+<defs>
+<linearGradient id="base" x1="0" x2=".96" y2="1"><stop stop-color="#ddcfff"/><stop offset=".23" stop-color="#ab89ff"/><stop offset=".57" stop-color="#7547fd"/><stop offset=".89" stop-color="#5033ed"/><stop offset="1" stop-color="#998aff"/></linearGradient>
+<linearGradient id="h" x1=".1" x2="1" y2=".22"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".58" stop-color="#fff" stop-opacity=".31"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+<linearGradient id="silver" x2=".75" y2="1"><stop stop-color="#fff"/><stop offset=".34" stop-color="#fffaff"/><stop offset=".58" stop-color="#d1c4ff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#b1a7ff"/></linearGradient>
+<linearGradient id="s" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#f8f5ff"/><stop offset=".47" stop-color="#d3bfff"/><stop offset="1" stop-color="#b5a5ff"/></linearGradient>
+<path id="star" d="M0-107 Q2-107 4-99 Q19-20 95-5 Q109 0 95 5 Q19 20 5 97 Q0 114-5 97 Q-19 20-95 5 Q-109 0-95-5 Q-19-20-5-97 Q-3-107 0-107"/>
+<clipPath id="clip"><rect width="600" height="360" rx="34"/></clipPath>
+</defs>
+<g clip-path="url(#clip)">
+<rect width="600" height="360" fill="url(#base)"/>
+<path fill="url(#h)" d="M-10 320C300 435 401-50 680 27V-20H-10Z"/>
+<path fill="url(#h)" d="M-10 391C320 390 425-55 680 92V400Z"/>
+<g stroke="white" opacity=".23" stroke-width=".8" fill="none">
+<path d="M100 380 C360 330 410 20 640 50"/><path d="M107 380 C360 326 410 31 640 55"/><path d="M114 380 C360 322 410 42 640 60"/><path d="M121 380 C360 318 410 53 640 65"/><path d="M128 380 C360 314 410 64 640 70"/><path d="M135 380 C360 310 410 75 640 75"/><path d="M142 380 C360 306 410 86 640 80"/><path d="M149 380 C360 302 410 97 640 85"/><path d="M156 380 C360 298 410 108 640 90"/><path d="M163 380 C360 294 410 119 640 95"/><path d="M170 380 C360 290 410 130 640 100"/><path d="M177 380 C360 286 410 141 640 105"/><path d="M184 380 C360 282 410 152 640 110"/><path d="M191 380 C360 278 410 163 640 115"/><path d="M198 380 C360 274 410 174 640 120"/><path d="M205 380 C360 270 410 185 640 125"/><path d="M212 380 C360 266 410 196 640 130"/><path d="M219 380 C360 262 410 207 640 135"/><path d="M226 380 C360 258 410 218 640 140"/><path d="M233 380 C360 254 410 229 640 145"/><path d="M240 380 C360 250 410 240 640 150"/><path d="M247 380 C360 246 410 251 640 155"/><path d="M254 380 C360 242 410 262 640 160"/><path d="M261 380 C360 238 410 273 640 165"/><path d="M268 380 C360 234 410 284 640 170"/><path d="M275 380 C360 230 410 295 640 175"/><path d="M282 380 C360 226 410 306 640 180"/><path d="M289 380 C360 222 410 317 640 185"/><path d="M296 380 C360 218 410 328 640 190"/><path d="M303 380 C360 214 410 339 640 195"/><path d="M310 380 C360 210 410 350 640 200"/><path d="M317 380 C360 206 410 361 640 205"/><path d="M324 380 C360 202 410 372 640 210"/><path d="M331 380 C360 198 410 383 640 215"/><path d="M338 380 C360 194 410 394 640 220"/>
+</g>
+<g transform="translate(437 192) rotate(8)">
+<use href="#star" fill="#4220c2" opacity=".4" y="12"/>
+<use href="#star" fill="#a294fc" y="6"/>
+<use href="#star" fill="url(#s)" stroke="white" stroke-width="2"/>
+<path d="M0-104 Q14-19 99 0H0V104Q-15 19-99 0H0" fill="url(#silver)"/>
+<use href="#star" fill="url(#silver)" transform="translate(74 -87) scale(.31)"/>
+</g>
+<text x="47" y="88" font-family="Arial, sans-serif" font-style="italic" font-size="39" letter-spacing="-1.5" font-weight="900" fill="white">MASTER CARD</text>
+<g transform="translate(50 151)">
+<rect width="78" height="59" rx="11" stroke="white" stroke-width="2" fill="url(#silver)"/>
+<path d="M21 0V12L13 20H0M57 0V12L65 20H78M21 59V47L13 39H0M57 59V47L65 39H78M21 12H57V47H21Z" fill="none" stroke="#8e79c3" stroke-width="1.5"/>
+<path d="M95 23Q99 29 95 35M103 18Q110 29 103 40M111 13Q121 29 111 45M119 8Q132 29 119 50" stroke="white" stroke-linecap="round" stroke-width="4" fill="none"/>
+</g>
+<text x="49" y="304" fill="white" font-size="21" font-weight="bold" font-family="Arial,sans-serif" letter-spacing="5">MEMBERSHIP</text>
+<rect width="600" height="360" rx="34" stroke="url(#silver)" stroke-width="5" fill="none"/>
+</g></svg>
