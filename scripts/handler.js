@@ -1,7 +1,7 @@
 export const isBinaryAsset = type => type === 'image/png' || type === 'image/x-icon'
 
 // 只查找公开清单中的路径，不把请求路径拼接为磁盘文件名。
-export function createHandler(files, policy, cacheControl = 'no-cache') {
+export function createHandler(files, { policy, homeCsp }, cacheControl = 'no-cache') {
   return request => {
     if (!['GET', 'HEAD'].includes(request.method)) {
       return new Response(null, { status: 405, headers: { ...policy, Allow: 'GET, HEAD' } })
@@ -20,6 +20,7 @@ export function createHandler(files, policy, cacheControl = 'no-cache') {
     const hashed = found && /-[a-f0-9]{16}\.(css|js)$/i.test(path)
     const cache = hashed && cacheControl !== 'no-store' ? 'public, max-age=31536000, immutable' : cacheControl
     const headers = { ...policy, 'Content-Type': type, 'Cache-Control': cache }
+    if (pathname === '/') headers['content-security-policy'] = homeCsp
     let body = request.method === 'HEAD' ? null : data
     if (isBinaryAsset(type) && typeof body === 'string') {
       body = Uint8Array.from(atob(body), c => c.charCodeAt(0))

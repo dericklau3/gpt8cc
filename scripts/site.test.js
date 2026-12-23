@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { expect, test } from 'bun:test'
 import worker from '../dist/server/index.js'
 import { assets } from './assets.js'
@@ -19,6 +20,25 @@ test('构建产物逐文件匹配源码，所有页面的静态引用可访问',
     }
     expect(response.headers.get('X-Frame-Options')).toBe('DENY')
     expect(response.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'")
+  }
+})
+
+test('仅首页加载一次 Google Tag Manager，页面和响应头允许初始化脚本', async () => {
+  const response = serve('/')
+  const home = await response.text()
+  const src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5BBJXC3W'
+  expect(home.split('</head>')[0].split(src)).toHaveLength(2)
+  const init = home.split(`<script async src="${src}"></script>`)[1].trimStart().split('</script>')[0].slice('<script>'.length)
+  expect(init).toContain("gtag('js', new Date())")
+  const hash = createHash('sha256').update(init).digest('base64')
+  const meta = home.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1]
+  expect(meta).toContain(`script-src 'self' 'sha256-${hash}' https://www.googletagmanager.com`)
+  expect(response.headers.get('Content-Security-Policy')).toBe(meta + "; frame-ancestors 'none'")
+  for (const path of (await assets()).keys()) {
+    if (!path.endsWith('.html') || path === '/index.html') continue
+    const other = serve(path.endsWith('/index.html') ? path.slice(0,-10) : path)
+    expect(await other.text()).not.toContain('googletagmanager.com')
+    expect(other.headers.get('Content-Security-Policy')).toContain("script-src 'self';")
   }
 })
 
