@@ -53,7 +53,7 @@ function renderHome(html, posts) {
   const template = id => html.match(new RegExp(`<template id="${id}">([\\s\\S]*?)</template>`))[1]
   const card = template('product-card')
   const feature = template('feature')
-  const cards = products.map(({ name, logo, tiers, default: initial }, index) => {
+  const cards = products.filter(p => !p.hideCard).map(({ name, logo, tiers, default: initial }, index) => {
     const tabs = tiers.map(([plan], i) =>
       `<button class="tier-option${i === initial ? ' active' : ''}" aria-label="${plan}" aria-pressed="${i === initial}">${plan.replace(/^Google AI /,'')}</button>`)
     const panels = tiers.map(([plan, description, price, features], i) => {

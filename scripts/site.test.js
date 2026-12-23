@@ -71,19 +71,22 @@ test('站点地图与所有页面的规范地址、摘要、结构化数据一�
   expect(summaries.size).toBe(paths.length)
 })
 
-test('首页直接输出所有档位，产品页面可从首页到达', async () => {
+test('首页仅展示 ChatGPT 和 Claude 的五档月费，所有产品指南仍可访问', async () => {
   const { products, guides } = await import('./products.js')
   const home = await serve('/').text()
-  expect(home.match(/class="tier-panel"/g)).toHaveLength(products.flatMap(p => p.tiers).length)
+  const cards = home.split('id="products">')[1].split('<p class="plan-note">')[0]
+  expect([...cards.matchAll(/<h3>(.*?)<\/h3>/g)].map(m => m[1])).toEqual(['ChatGPT', 'Claude'])
+  expect([...cards.matchAll(/<strong>(\d+)<\/strong>/g)].map(m => Number(m[1]))).toEqual([148, 730, 191, 770, 1500])
   for (const {slug, brand, tier} of guides) {
-    expect(home).toContain(`href="${slug}/"`)
+    const visible = brand === 'ChatGPT' || brand === 'Claude'
+    expect(cards.includes(`href="${slug}/"`)).toBe(visible)
     expect(serve('/' + slug + '?a=1').headers.get('Location')).toBe('/' + slug + '/?a=1')
     const html = await serve('/' + slug + '/').text()
     expect(html).toContain('前往第三方店铺')
     for (const [plan,,price] of products.find(p => p.name === brand).tiers) {
       if (tier && tier !== plan) continue
       expect(html).toContain(`<h3>${brand} ${plan}</h3><strong>¥${price} / 月</strong>`)
-      expect(home).toContain(`<strong>${price}</strong>`)
+      if (visible) expect(cards).toContain(`<strong>${price}</strong>`)
     }
   }
 })

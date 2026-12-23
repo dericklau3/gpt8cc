@@ -2,19 +2,19 @@ const rate=6.7083
 const converted=usd=>Math.ceil(usd*rate)
 export const products=[
  {name:'ChatGPT',logo:'chatgpt-favicon',default:0,tiers:[
-  ['Plus','日常问答、写作与多模态创作',converted(20),['进阶推理与文件分析','图像生成与编辑','Codex 编程辅助']],
-  ['Pro','高强度研究、推理与软件开发',converted(100),['专业推理模式','更高深度研究额度','更高 Codex 使用额度']]
+  ['Plus','日常问答、写作与多模态创作',148,['进阶推理与文件分析','图像生成与编辑','Codex 编程辅助']],
+  ['Pro','高强度研究、推理与软件开发',730,['专业推理模式','更高深度研究额度','更高 Codex 使用额度']]
  ]},
  {name:'Claude',logo:'claude-color',default:0,tiers:[
-  ['Pro','长文分析、内容写作与编程',converted(22),['长文档阅读与总结','Claude Code 编程','项目知识空间']],
-  ['Max','面向频繁使用和复杂开发任务',converted(110),['较高使用额度（Pro 5倍）','Claude Code 高强度使用','新功能优先访问']],
-  ['Ultra','适合重度研究与专业开发',converted(220),['每周额度为 Pro 10倍','已验证账户无五小时限制','新模型与功能优先体验']]
+  ['Pro','长文分析、内容写作与编程',191,['长文档阅读与总结','Claude Code 编程','项目知识空间']],
+  ['Max','面向频繁使用和复杂开发任务',770,['较高使用额度（Pro 5倍）','Claude Code 高强度使用','新功能优先访问']],
+  ['Ultra','适合重度研究与专业开发',1500,['每周额度为 Pro 10倍','已验证账户无五小时限制','新模型与功能优先体验']]
  ]},
- {name:'Gemini',logo:'gemini-color',default:0,tiers:[
+ {name:'Gemini',hideCard:true,logo:'gemini-color',default:0,tiers:[
   ['Google AI Pro','深度研究与 Google 办公创作',converted(20),['Gemini 深度研究','Gmail 与 Docs AI 助手','5 TB 云存储']],
   ['Google AI Ultra','更高额度的多模态创作与研究',converted(65),['更高 Gemini 使用额度','Google Flow 视频创作','高级 Google AI 工具']]
  ]},
- {name:'Grok',logo:'grok',default:0,tiers:[
+ {name:'Grok',hideCard:true,logo:'grok',default:0,tiers:[
   ['Premium','实时资讯、社交热点及智能问答',converted(30),['实时网页与 X 信息检索','支持 Grok Bot 与 Grok Build','基础付费档 4倍额度']],
   ['Super','适合高频问答与编程代理任务',converted(100),['基础付费档 15倍额度','Grok Build 编程代理','支持 Grok Bot']],
   ['Ultra','高强度 AI 研究与自动化开发',converted(200),['基础付费档 50倍额度','高额度 Grok Build','支持 Grok Bot']]
