@@ -32,13 +32,29 @@ test('仅首页加载一次 Google Tag Manager，页面和响应头允许初始�
   expect(init).toContain("gtag('js', new Date())")
   const hash = createHash('sha256').update(init).digest('base64')
   const meta = home.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1]
-  expect(meta).toContain(`script-src 'self' 'sha256-${hash}' https://www.googletagmanager.com`)
+  const rules = new Map(meta.split('; ').map(rule => {
+    const [name, ...sources] = rule.split(' ')
+    return [name, sources]
+  }))
+  expect(rules.get('script-src')).toEqual(rules.get('script-src-elem').slice(0, -1))
+  expect(rules.get('script-src-elem')).toEqual([
+    "'self'", `'sha256-${hash}'`, 'https://www.googletagmanager.com',
+    'https://www.googleadservices.com', 'https://www.google.com',
+    'https://googleads.g.doubleclick.net/pagead/',
+  ])
+  for (const directive of ['img-src', 'connect-src']) {
+    expect(rules.get(directive)).toContain('https://www.google.com')
+    expect(rules.get(directive)).toContain('https://googleads.g.doubleclick.net')
+  }
+  expect(rules.get('connect-src')).toContain('https://ad.doubleclick.net')
+  expect(rules.get('frame-src')).toEqual(['https://www.googletagmanager.com'])
   expect(response.headers.get('Content-Security-Policy')).toBe(meta + "; frame-ancestors 'none'")
   for (const path of (await assets()).keys()) {
     if (!path.endsWith('.html') || path === '/index.html') continue
     const other = serve(path.endsWith('/index.html') ? path.slice(0,-10) : path)
     expect(await other.text()).not.toContain('googletagmanager.com')
     expect(other.headers.get('Content-Security-Policy')).toContain("script-src 'self';")
+    expect(other.headers.get('Content-Security-Policy')).not.toContain('doubleclick.net')
   }
 })
 
