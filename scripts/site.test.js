@@ -43,7 +43,11 @@ test('仅首页加载一次 Google Tag Manager，页面和响应头允许初始�
     'https://googleads.g.doubleclick.net/pagead/',
   ])
   for (const directive of ['img-src', 'connect-src']) {
-    expect(rules.get(directive)).toContain('https://www.google.com')
+    const google = rules.get(directive).filter(source => source.startsWith('https://www.google.'))
+    expect(new Set(google).size).toBe(187)
+    for (const suffix of ['com', 'com.hk', 'com.tw', 'com.sg', 'co.jp', 'co.uk', 'de']) {
+      expect(google).toContain(`https://www.google.${suffix}`)
+    }
     expect(rules.get(directive)).toContain('https://googleads.g.doubleclick.net')
   }
   expect(rules.get('connect-src')).toContain('https://ad.doubleclick.net')
