@@ -2,10 +2,10 @@ const rate=6.7083
 const converted=usd=>Math.ceil(usd*rate)
 export const products=[
  {name:'ChatGPT',logo:'chatgpt-favicon',default:0,tiers:[
-  ['Plus','日常问答、写作与多模态创作',148,['进阶推理与文件分析','图像生成与编辑','Codex 编程辅助']],
-  ['Pro','高强度研究、推理与软件开发',730,['专业推理模式','更高深度研究额度','更高 Codex 使用额度']]
+  ['Plus','日常问答、写作与多模态创作',138,['进阶推理与文件分析','图像生成与编辑','Codex 编程辅助']],
+  ['Pro','高强度研究、推理与软件开发',690,['专业推理模式','更高深度研究额度','更高 Codex 使用额度']]
  ]},
- {name:'Claude',logo:'claude-color',default:0,tiers:[
+ {name:'Claude',hideCard:true,logo:'claude-color',default:0,tiers:[
   ['Pro','长文分析、内容写作与编程',191,['长文档阅读与总结','Claude Code 编程','项目知识空间']],
   ['Max','面向频繁使用和复杂开发任务',770,['较高使用额度（Pro 5倍）','Claude Code 高强度使用','新功能优先访问']],
   ['Ultra','适合重度研究与专业开发',1500,['每周额度为 Pro 10倍','已验证账户无五小时限制','新模型与功能优先体验']]

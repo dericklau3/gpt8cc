@@ -59,7 +59,7 @@ h2{font-size:29px;letter-spacing:-.8px}
 #period button,.seg button{color:#68687b;font-size:14px;padding:6px 20px;border-radius:8px;flex:1;white-space:nowrap}
 #period .active,.seg .active{color:var(--p);background:white;box-shadow:0 2px 6px #2a1a5014;font-weight:600}
 #products,#steps{display:grid;gap:20px;margin-top:24px}
-#products{grid-template-columns:repeat(2,1fr)}
+#plans{max-width:580px}
 article,#steps :is(button,a){border:1px solid var(--line);border-radius:18px;padding:25px 23px;position:relative;box-shadow:0 5px 18px #23204706;transition:.22s}
 article:hover,#steps :is(button,a):hover{box-shadow:0 10px 26px #42259310;border-color:#c7baff;transform:translateY(-3px)}
 .plan-name{gap:13px}
